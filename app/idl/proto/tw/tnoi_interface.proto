@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package tnoi.interface;
+
+import "proto/types/types.proto";
+
+service Interface {
+  // RPC to trigger ResetPhy on specified interface
+  rpc ResetPhy(ResetPhyRequest) returns (ResetPhyResponse) {}
+}
+
+// Request for ResetPhy
+message ResetPhyRequest { gnoi.types.Path interface = 1; }
+
+// Response for ResetPhy
+message ResetPhyResponse {}

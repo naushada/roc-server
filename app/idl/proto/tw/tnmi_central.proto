@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package tnmi.central;
+
+// Request sent by BNs to Central service to get the Endpoint where their dialout clients need to connect
+message GetCloudEndpointRequest { string device_id = 1; }
+
+// Response sent by Central service, telling the BNs which endpoint their dialout clients should connect to
+message GetCloudEndpointResponse {
+  string endpoint = 1;
+  string name = 2;
+}
+
+// gRPC service hosted on TCC, to give out different endpoints to different BNs for their dialout clients,
+// based on their geographical location.
+service CloudEndpoint { rpc GetCloudEndpoint(GetCloudEndpointRequest) returns (GetCloudEndpointResponse); }

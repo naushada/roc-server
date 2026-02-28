@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package tnoi.telemetry;
+
+service Telemetry {
+  // Starts special metric mode streaming for a given set of RNs.
+  // The RPC is expected to return error in following situation:
+  // - Max number of RNs in special metric mode streaming reached threshold
+  // - Requested RN is already enabled for special metric mode streaming
+  rpc StartSpecialMetricsModeStreaming(StartSpecialMetricsModeStreamingRequest)
+      returns (StartSpecialMetricsModeStreamingResponse) {}
+
+  // Stop an already in-progress special metric mode streaming for a given set of RNs.
+  // The client use RN device id to stop. This RPC is expected to return an error status
+  // in the following situations :
+  // - Requested RN is not enabled for special metric mode streaming
+  rpc StopSpecialMetricsModeStreaming(StopSpecialMetricsModeStreamingRequest)
+      returns (StopSpecialMetricsModeStreamingResponse) {}
+
+  // Get a list of RNs for which special metric mode streaming is enabled
+  rpc GetSpecialMetricsModeStreamingStatus(SpecialMetricsModeStreamingStatusRequest)
+      returns (SpecialMetricsModeStreamingStatusResponse) {}
+}
+
+message Status {
+  enum StatusCode {
+    // default invalid choice.
+    STATUS_UNKNOWN = 0;
+    // operation ID unknown
+    OPERATION_ID_NOT_FOUND = 1;
+    // operation id is in use
+    OPERATION_ID_IN_USE = 2;
+    // Operation already stopped
+    OPERATION_ALREADY_STOPPED = 3;
+    // Start, Stop, Get were processed successfully.
+    STATUS_OK = 4;
+    // exceeds count for maximum supported connections
+    MAX_CONNECTIONS_EXCEEDED = 5;
+    // Invalid one or more input parameters
+    INVALID_INPUT_PARAMS = 6;
+    // test failed
+    STATUS_FAILED = 7;
+  }
+  StatusCode status = 1;
+  string reason = 2;
+}
+
+enum MetricsType {
+  INVALID_TYPE = 0; // not supported
+  ALIGNMENT = 1;    // fast install mode streaming
+}
+
+message StartSpecialMetricsModeStreamingRequest {
+  // NOTE: currently not used, kept for future use case
+  string operation_id = 1;
+  // MetricsType for which streaming is requested to start
+  MetricsType metrics_type = 2;
+  // List of RN’s for which start special metric mode streaming
+  repeated string rn_device_ids = 3;
+  // duration of streaming in # of seconds
+  optional uint32 duration_s = 4;
+  // timegap between samples in seconds for MetricsType
+  //  NOTE: currently not used
+  optional uint32 sample_interval_s = 5;
+};
+
+message StartSpecialMetricsModeStreamingResponse {
+  // NOTE: currently not used, kept for future use case
+  string operation_id = 1;
+  // start request status: RNs for which special metrics streaming is not started and the reason for the same
+  Status status = 2;
+  // list of requested RN's on which streaming mode is not enabled
+  repeated string failed_rn_device_ids = 3;
+  // list of RN's status for which streaming is running from requested RN's
+  repeated RNMetricsModeStreamingStatus rn_metrics_mode_status = 4;
+};
+
+message StopSpecialMetricsModeStreamingRequest {
+  // NOTE: currently not used, kept for future use case
+  string operation_id = 1;
+  // MetricsType for which streaming is requested to stop
+  MetricsType metrics_type = 2;
+  // list of RN’s for which special metrics streaming is requested to stop
+  repeated string rn_device_ids = 3;
+};
+
+message StopSpecialMetricsModeStreamingResponse {
+  // NOTE: currently not used, kept for future use case
+  string operation_id = 1;
+  // stop request status
+  Status status = 2;
+};
+
+message SpecialMetricsModeStreamingStatusRequest {
+  // NOTE: currently not used, kept for future use case
+  string operation_id = 1;
+  // MetricsType for which status is requested
+  MetricsType metrics_type = 2;
+  // list of RN’s for which status is requested
+  repeated string rn_device_ids = 3;
+};
+
+message RNMetricsModeStreamingStatus {
+  // RN device-id
+  string rn_device_id = 1;
+  // duration of streaming left in seconds
+  uint32 time_left_s = 2;
+};
+
+message SpecialMetricsModeStreamingStatusResponse {
+  // NOTE: currently not used, kept for future use case
+  string operation_id = 1;
+  // list of RN's status for which status is requested
+  repeated RNMetricsModeStreamingStatus rn_metrics_mode_status = 2;
+  // get request status
+  Status status = 3;
+};

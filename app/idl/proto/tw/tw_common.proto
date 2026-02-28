@@ -1,0 +1,20 @@
+syntax = "proto3";
+package common;
+// option go_package = "cmf/proto/common;common";
+
+// common message to be included in protobuf responses for CLI commands
+message Status {
+  enum Value {
+    UNKNOWN = 0;
+    SUCCESS = 1;
+    FAILURE = 2;
+  }
+  Value result = 1;
+
+  // error code when there is an error
+  uint32 code = 2;
+
+  // verbose description that can be used for logging at the callee.
+  string msg = 3;
+}
+

@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package tnoi.security;
+
+// AuthenticationService provides authentication-related RPCs including JWT-based authentication
+service AuthenticationService {
+  // Authenticates user credentials and returns a JWT token
+  // The token should be included in subsequent gRPC requests via
+  // the Authorization header as: "Bearer <token>"
+  rpc Login(LoginRequest) returns (LoginResponse) {}
+}
+
+// Login request for JWT-based authentication
+message LoginRequest {
+  // Username for authentication
+  string username = 1;
+  // Password for authentication
+  string password = 2;
+}
+
+// Login response containing JWT token and metadata
+message LoginResponse {
+  // JWT access token for Authorization: Bearer <token>
+  // This token should be included in subsequent gRPC requests
+  string access_token = 1;
+
+  // Token type (always "Bearer")
+  string token_type = 2;
+
+  // Unix timestamp when token expires (seconds since epoch)
+  int64 expires_at = 3;
+
+  // User access level (admin/engineer/viewer/installer)
+  // For UI display and client-side authorization hints
+  string access_level = 4;
+}

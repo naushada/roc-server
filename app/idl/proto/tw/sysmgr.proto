@@ -1,0 +1,282 @@
+syntax = "proto3";
+
+import "proto/tw/tw_common.proto";
+
+// package sysmgr defines messages used to communicate with system manager
+// to/from modules, CLI handlers etc.
+package sysmgr;
+option go_package = "cmf/proto/sysmgr;sysmgr";
+
+// LoadRequest is sent by sysmgr to itself for loading a module.
+message LoadRequest {
+  string module_name = 1;
+  // optional command line arguments for loading a module, could be coming from the CLI
+  repeated string optional_args = 2;
+}
+
+// LoadResponse is sent by modules to sysmgr after they succeed or fail to load.
+message LoadResponse {
+  string module_name = 1;
+  string error = 2; // Why did load fail? Not set when successful.
+}
+
+// ActivateResponse is sent by modules to sysmgr in response to ACTIVATE message.
+message ActivateResponse {
+  string module_name = 1;
+  string error = 2; // Why did activate fail? Not set when successful.
+}
+
+// DeactivateResponse is sent by modules to sysmgr in response to DEACTIVATE message.
+message DeactivateResponse {
+  string module_name = 1;
+  string error = 2; // Why did deactivate fail? Not set when successful.
+}
+
+// UnloadResponse is sent by modules to sysmgr in response to UNLOAD message.
+message UnloadResponse {
+  string module_name = 1;
+  string error = 2; // Why did unload fail? Not set when successful.
+}
+
+message DevmgrRegResponse {
+  common.Status status = 1; // Why did DEVMGR_REGISTER fail, not set on success
+  string module_name = 2;
+}
+
+message CliRegUnregResponse {
+  common.Status status = 1; // Why did CLI_REGISTER/CLI_UNREGISTER fail, not set on success
+  string module_name = 2;
+}
+
+// ExitResponse is sent to sysmgr on receiving SIGCHLD signal from a child process/module.
+message ExitResponse {
+  int32 pid = 1;
+  int32 exit_code = 2;
+}
+
+// ServiceResponse is sent by sysmgr service to its caller for request like
+// MODULE_LOAD, MODULE_ACTIVATE, MODULE_DEACTIVATE, MODULE_UNLOAD etc., mainly
+// sent from CLI handlers.
+message ServiceResponse { common.Status status = 1; }
+
+// ProcessMonitorStats contains runtime system information about the process(modules)
+// this information is vital to detect both process and system health
+message ProcessMonitorStats {
+  enum SchedulingPolicy {
+    NON_REALTIME = 0;
+    REALTIME = 1;
+  }
+  message SchedulerStats {
+    SchedulingPolicy sched_class = 1; // scheduling class i.e real time or non real time
+    uint64 sys_time_ticks = 2;        // time spent in system mode in clock ticks
+    uint64 user_time_ticks = 3;       // time spent in user mode in clock ticks
+    uint64 io_time_ticks = 4;         // time spent while waiting for io to finish in clock ticks
+    uint32 num_page_faults = 5;       // number of page faults (major + minor)
+    float cpu_usage_pcnt = 6;         // Percentage cpu usage of the module process
+  }
+  message MemoryUsage {
+    float private_mbytes = 1; // Uss(Unique set size) portion used by the module process
+    float pss_mbytes = 2;     // Pss(Proportional set size) portion used by the module process
+    float rss_mbytes = 3;     // Rss(Resident set size) portion used by the module process
+    float vss_mbytes = 4;     // Vss(Virtual set size) portion used by the module process
+    float shared_mbytes = 5;  // shared portion used by the module process
+    float usage_pcnt = 6;     // Percentage memory usage of a process
+  }
+  // Stats for each thread of a process(module)
+  message ThreadStats {
+    SchedulerStats sched_stats = 1; // scheduler stats for the thread
+  }
+
+  // nanoseconds for more precission
+  uint64 ts_epoch_ns = 1; // timestamp from epoch in nano-seconds, indicating when the stats were recorded
+  // total cpu time elapsed(per core) in ticks, different from timestamp as it includes idle, iowaittime etc
+  float total_cpu_time_ticks = 2;
+  uint32 num_fds = 3;             // number of fds opened under this process
+  uint32 num_threads = 4;         // number of threads used by the module process
+  MemoryUsage mem_usage = 5;      // Memory usage stats for the process
+  SchedulerStats sched_stats = 6; // scheduler stats for the process
+  // map for kernel thread id to scheduler stats for the whole thread group of the process
+  // The map includes async service threads, sync service threads etc
+  map<int32, ThreadStats> thread_stats_map = 7;
+}
+
+// Message statistics for the cmf static tx socket
+message StaticMessageStats {
+  uint64 num_sent_blocking = 1;              // number of calls for static BlockingRequest
+  uint64 num_sent_blocking_failures = 2;     // number of BlockingRequest failures
+  uint64 num_sent_non_blocking = 3;          // number of calls for static SendMessage
+  uint64 num_sent_non_blocking_failures = 4; // number of non blocking Send failures
+}
+
+// Message statistics for each cmf async service
+message MessageStats {
+  uint64 num_sent = 1;           // number of messages sent
+  uint64 num_sent_failures = 2;  // number of failures in sending messages
+  uint64 num_rcvd = 3;           // number of messages recvd
+  uint64 num_recvd_failures = 4; // number of failures in processing recvd messages
+}
+
+// AsyncServiceStats contains information about cmf async service
+message AsyncServiceStats {
+  int32 tid = 1;              // thread id of the service
+  string name = 2;            // name of the svc
+  string endpoint = 3;        // name of the socket file for the service(endpoint.address)
+  bool is_running = 4;        // flag to indicate if the service is running
+  uint32 heartbeat_ms = 5;    // time(ms) elapsed since last heartbeat received from the service
+  MessageStats msg_stats = 6; // message stats for the service
+}
+
+message ModuleStats {
+  // Statistics for the module services
+  message ModuleServiceStats {
+    StaticMessageStats static_svc_stats = 1;
+    repeated AsyncServiceStats async_svc_stats_list = 2; // info for all async services of a module
+  }
+
+  ProcessMonitorStats monitor_stats = 2; // monitor stats for the module
+  ModuleServiceStats svc_stats = 3;      // info for all the async services of this module
+}
+
+message ModuleStatus {
+  string name = 1;              // name of the module
+  int32 pid = 2;                // pid of the module process, -1 means module is not running
+  string state = 3;             // state of the module, UNLOADED, LOADED etc.
+  bool is_running = 4;          // flag indicating if the module is running
+  int32 exit_code = 5;          // exit code of the module process if the module has exited
+  int32 kill_code = 6;          // signal which killed the module i.e by external signal, exceptions
+  uint32 heartbeat_ms = 7;      // time(ms) elapsed since last heartbeat received from the module
+  uint32 uptime_s = 8;          // time(s) since the module has been running
+  ModuleStats module_stats = 9; // stats for the module received as heartbeat
+}
+
+message SystemStats {
+  uint64 ts_epoch_ns = 1; // timestamp from epoch in nanoseconds, indicating when the stats were recorded
+  uint64 total_active_cpu_ticks = 2; // total cpu ticks since boot
+  uint64 total_cpu_ticks = 3;        // total cpu ticks since boot
+  double avg_cpu_pcnt = 4;           // average cpu percentage
+  uint64 total_interrupts = 5;       // total interrupts received
+  uint64 total_softirqs = 6;         // total softirqs received
+}
+
+// used by sysmgr cli command 'sys_show', to return a JSON string
+message ModuleStatusResponse {
+  common.Status status = 1;
+  repeated ModuleStatus module_status_list = 2; // List of module status
+  uint32 modules_not_loaded = 3;                // Number of modules not loaded
+  uint32 modules_not_active = 4;                // Number of modules not active
+  uint32 modules_crashed = 5;                   // Number of modules crashed
+  uint32 modules_loaded = 6;                    // Number of modules loaded
+  uint32 modules_active = 7;                    // Number of modules active
+  // Tells if ACTIVATE has been attempted for all modules
+  enum ActivateStatus {
+    NOT_STARTED = 0;
+    IN_PROGRESS = 1;
+    FAILED = 2;
+    FINISHED = 3;
+  }
+  // when this is FINISHED and modules_loaded != modules_active, it means that system manager
+  // FAILED to activate all modules. (platform manager can use this to mark boot failure)
+  ActivateStatus module_activate_status = 8;
+  uint64 start_time_ts = 9; // Raw monotic time in seconds at which sysmgr init is invoked
+}
+
+// used by sysmgr cli command 'sys_list', to return a JSON string
+message CliListResponse { common.Status status = 1; }
+
+// used by sysmgr cli commands sys_event_metrics, sys_event_history
+message EventRequest {
+  string module_name = 1; // name of the module
+  string event_id = 2;    // id of the event
+}
+
+message EventResponse {
+  common.Status status = 1;
+  EventMetrics metrics = 2;
+}
+
+// Metrics of a Histogram
+message HistogramMetrics {
+  uint64 sample_count = 1; // number of data points
+  uint64 min = 2;          // minimum value
+  uint64 max = 3;          // maximum value
+  double mean = 4;         // mean value
+  double std_dev = 5;      // standard deviation
+  double variance = 6;     // variance
+}
+
+// Metrics of an Event
+message EventMetrics {
+  string id = 1;                           // id of the event
+  bool has_history = 2;                    // flag to indicate if the event stores history
+  uint64 min_threshold_violations = 3;     // number of times minimum threshold was breached
+  uint64 max_threshold_violations = 4;     // number of times maximum threshold was breached
+  uint64 miss_start_count = 5;             // Count of Start() not being called before End(), due to Pause()
+  uint64 miss_end_count = 6;               // Count of End() not being called before End(), due to Pause()
+  uint64 skip_start_count = 7;             // Count of Start() being skipped, due to Pause()
+  uint64 skip_end_count = 8;               // Count of End() being skipped, due to Pause()
+  HistogramMetrics start_time_metrics = 9; // metrics for the start time histogram
+  HistogramMetrics end_time_metrics = 10;  // metrics for the end time histogram
+  HistogramMetrics duration_metrics = 11;  // metrics for the duration histogram
+}
+
+// used by modules to send heartbeat information to sysmgr
+message ModuleHeartbeat {
+  string name = 1;                         // module name
+  repeated EventMetrics event_metrics = 2; // List of event metrics
+  ModuleStats module_stats = 3;            // msg stats for all the services
+}
+
+message ModuleHeartbeatTimeout {
+  string module_name = 1;                  // module whose heartbeat has been timed out
+  uint64 time_since_last_heartbeat_ms = 2; // time since last heartbeat was received
+}
+
+// design information of a module
+message ModuleDesignInfo {
+  common.Status status = 1;
+  message ServiceDesignInfo {
+    string name = 1;
+    repeated string address = 2;
+  }
+  message AlarmInfo {
+    string id = 1;
+    string path = 2;
+  }
+  message CliCommand {
+    string command = 1;
+    string syntax = 2;
+  }
+  string name = 2;
+  string binary = 3;
+  repeated ServiceDesignInfo async_svcs = 4;
+  repeated ServiceDesignInfo sync_svcs = 5;
+  string cli_listener = 6;
+  string gnmi_listener = 7;
+  string sysmgr_listener = 8;
+  repeated CliCommand cli_cmds = 9;
+  repeated string stats_paths = 10;
+  repeated string config_paths = 11;
+  repeated AlarmInfo alarms = 12; // dynamically registered alarms may not be included
+  repeated string events = 13;
+}
+
+// response for sys_save_design CLI command
+message ModuleDesignResponse { common.Status status = 1; }
+
+// stores time-stamps of module load/activate
+message ModuleTimestamps {
+  double load_start_s = 1;      // When MODULE_LOAD was received
+  double load_finish_s = 2;     // When MODULE_LOAD_SUCCESS was sent
+  double activate_start_s = 3;  // When MODULE_ACTIVATE was received
+  double activate_finish_s = 4; // When MODULE_ACTIVATE_SUCCESS was sent
+}
+
+// response for sys_save_graph CLI command
+message ModuleGraphResponse { common.Status status = 1; }
+
+// startup information about a module
+message ModuleStartInfo {
+  int32 pid = 1;          // process id of the module
+  int64 start_time_s = 2; // start time of the module
+  common.Status status = 3;
+}

@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+import "proto/gnmi/gnmi.proto";
+
+/*
+ * This is alarm payload message definition file and nee
+ **/
+package tmac;
+
+option go_package = "interface/tmac/alarm;alarm";
+
+// From https://tools.ietf.org/html/draft-ietf-ccamp-alarm-module-09
+enum AlarmSeverity {
+  INVALID_SEVERITY = 0; // First enum value must be zero in proto3. THIS MUST NEVER BE USED!
+  INDETERMINATE = 1;    // Severity level could not be determined. This level SHOULD be avoided.
+
+  // Detection of a potential or impending service affecting fault, before any significant effects have been
+  // felt. Action should be taken to further diagnose and correct the problem in order to prevent it from
+  // becoming a more serious service affecting fault.
+  WARNING = 2;
+
+  // Existence of a non-service affecting fault condition and that corrective action should be taken in order
+  // to prevent a more serious fault. Such a severity can be reported, for example, when the detected alarm
+  // condition is not currently degrading the capacity of the resource.
+  MINOR = 3;
+
+  // A service affecting condition has developed and an urgent corrective action is required. Such a
+  // severity can be reported, for example, when there is a severe degradation in the capability of the resource and
+  // its full capability must be restored.
+  MAJOR = 4;
+
+  // A service affecting condition has occurred and an immediate corrective action is required. Such a
+  // severity can be reported, for example, when a resource becomes totally out of service and its capability
+  // must be restored.
+  CRITICAL = 5;
+}
+
+// From https://tools.ietf.org/html/draft-ietf-ccamp-alarm-module-09#section-8
+enum AlarmType {
+  INVALID_TYPE = 0;   // First enum value must be zero in proto3. THIS MUST NEVER BE USED!
+  OTHER = 1;          // None of the below
+  COMMUNICATION = 2;  // Procedures and/or processes required to convey information from one point to another
+  QOS = 3;            // Degradation in the quality of a service
+  PROCESSING_ERR = 4; // Software or processing fault
+  EQUIPMENT = 5;      // Equipment fault
+  ENVIRONMENTAL = 6;  // Condition relating to an enclosure in which the equipment resides
+  INTEGRITY_VIOLATION = 7;   // Information may have been illegally modified, inserted or deleted
+  OPERATIONAL_VIOLATION = 8; // Provision of the requested service was not possible due to the unavailability,
+                             // malfunction or incorrect invocation of the service
+  PHYSICAL_VIOLATION = 9;    // Physical resource has been violated in a way that suggests a security attack
+  SECURITY_VIOLATION = 10;   // A security attack has been detected by a security service or mechanism
+  TIME_DOMAIN_VIOLATION = 11; // An event has occurred at an unexpected or prohibited time
+}
+
+// Action taken by platform manager when some alarms are raised
+enum RaiseAction {
+  option allow_alias = true;
+  NONE = 0;
+  SWITCH_BANK = 1;             // Switches software banks
+  TRIGGER_WATCHDOG_REBOOT = 2; // Trigger a device reset via watchdog
+  REBOOT = 3;                  // Reboot the device
+  RESET_RADIO = 4;             // Reset the radio
+  SNAPSHOT = 5;                // Generate device snapshot
+  ACTION_BEGIN = 0;
+  ACTION_END = 5; // IMPORTANT: must be set the last field number
+}
+
+// Consolidated information about alarms, saved/managed by device manager's alarm producer
+message Alarm {
+  reserved 25;                // These numbers must not be used for backward compatibility
+  string id = 1;              // Id/name of the alarm
+  string resource = 2;        // Absolute path of the source of the alarm
+  string module_name = 3;     // Name of the module that generates this alarm
+  int32 module_pid = 4;       // pid of the module process that generates this alarms
+  string text = 5;            // Alarm description when alarm is raised, remediation info when it's cleared
+  string description = 6;     // Detail description about the alarm resource
+  uint64 time_created = 7;    // Time when the alarm was last raised, nanoseconds from Unix epoch
+  AlarmSeverity severity = 8; // Current severity
+  AlarmType type = 9;         // Type of the alarm
+  bool has_thresholds = 10;   // Flag for checking thresholds for the alarm
+  float min_threshold = 11;   // Minimum threshold
+  float max_threshold = 12;   // Maximum threshold
+  float hysteresis = 13;      // Hysteresis value to avoid flapping
+  string unit = 31;           // Unit for the current value of the alarm, used in value-based alarms
+  gnmi.TypedValue current_val = 14;                  // Current value, used only when has_thresholds is true
+  bool cleared = 15;                                 // Flag to indicate if the alarm has been cleared
+  uint32 raise_count = 16;                           // Number of times this alarm has been raised
+  uint64 last_modified = 17;                         // Time last modified (monotonic time)
+  bool generate_snapshot = 18 [ deprecated = true ]; // If true, device snapshot done on first raise
+  string snapshot = 19;                              // Snapshot file name, when generate_snapshot is true
+  RaiseAction raise_action = 20;         // Action taken by platform manager when some alarms are raised
+  uint32 minimum_snapshot_gap_s = 21;    // Minimum time gap in seconds between 2 snapshots
+  uint64 snapshot_time_ns = 22;          // Time-stamp when snapshot field was set, nanoseconds since epoch
+  string device_id = 23;                 // serial number to uniquely distinguish rn alarm raised at bn
+  uint32 send_updt_toks_max = 24;        // Max number of rate limiting tokens, can be set via gNMI
+  uint32 send_updt_toks_max_def = 32;    // Default max number of rate limiting tokens
+  float send_updt_toks_balance = 34;     // Balance tokens remaining, must be <= send_updt_toks_max
+  uint32 send_updt_tok_ref_qty = 26;     // tokens added on expiry of refill interval, cane set via gNMI
+  uint32 send_updt_tok_ref_qty_def = 33; // Default value of tokens added on expiry of refill interval
+  bool send_updt_pending = 27;  // When true, latest value of alarm is not yet sent to subscribers, is sent on
+                                // next expiry of token refill interval
+  uint32 updt_pending_ctr = 28; // Number of times an alarm is marked pending or throttled
+  uint32 updt_sent_ctr = 35;    // Number of times an alarm's update sent out
+  string category = 29;         // Tarana specific categorization of alarms
+  optional uint64 time_cleared = 30; // Time last cleared, nanoseconds from unix epoch
+  uint32 access = 36;                // access level, installer=0, viewer=1 admin=2 engineer=3 root=4
+}
+

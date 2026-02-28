@@ -1,0 +1,151 @@
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+
+import "proto/tw/tw_common.proto";
+import "proto/gnmi/gnmi.proto";
+import "proto/system/system.proto";
+import "proto/file/file.proto";
+
+package tnmi;
+
+// Empty message used in IsAlive rpc
+message Empty {}
+
+// Type of dialout
+enum DialoutType {
+  DEFAULT = 0; // canonical telemetry dialouts
+  TNXI = 1;    // tNXI tunnel
+  GRPC = 2;    // gRPC tunnel
+}
+
+// To register a dial-out endpoint with target
+// Dialouts are unique, one per dial-out address, repeat registration with the same address will
+// cancel the previous registration and start a new one.
+message RegisterDialoutRequest {
+  // address to be dialed out by target for pushing updates
+  string address = 1;
+  // (deprecated, replaced with 'sensor_group') request with subscriptions for which target to push updates
+  gnmi.SubscribeRequest subscribe_request = 2 [ deprecated = true ];
+  // sensor group to be subscribed to
+  string sensor_group = 3;
+  // sample interval (seconds) for the sensor group; this value overrides the sample interval configured
+  // in the device, only when this value is larger than the value configured on the device.
+  uint32 sg_sample_interval_sec = 4;
+  // information to show in alarm
+  string server_desc = 11;
+
+  // Authentication method
+  enum AuthMethod {
+    INVALID = 0;     // invalid
+    NO_TLS = 1;      // insecure mode, no TLS security
+    ONE_WAY_TLS = 2; // 1-way TLS security, client verifies server certificates
+    MUTUAL_TLS = 3;  // mutual TLS security, client and sever verify each others' certificates
+  }
+  AuthMethod auth_method = 12;
+
+  // Accesss-key used for client authentication
+  // The access-key is considered only for ONE_WAY_TLS AuthMethod and ignored for the rest.
+  string access_key = 13;
+
+  DialoutType type = 14; // type of dialout
+
+  // target-id-scheme used to register with grpc-tunnel service, needed only for DialoutType::GRPC
+  message Identity {
+    string target_id_format = 1; // If empty, device-id used as target-id
+    string custom_id = 2;        // Not used if target_id_format is empty
+  }
+  Identity identity = 15;
+
+  string grpc_id = 16; // id to be started required only for GRPC tunnel,"grpc-1", "grpc-2" etc
+}
+
+// Response sent by target for a registration request. As dial-outs are unique and one per dial-out
+// address, the same address specified in RegisterDialoutRequest should be used to unregister.
+message RegisterDialoutResponse {
+  uint32 subscription_id = 1; // unique subscription id for each successful RegisterDialoutRequest, when
+                              // unsuccessful status returned by RegisterDialout() rpc has the reason
+}
+
+// To unregister a dial-out endpoint with target
+message UnregisterDialoutRequest {
+  string address = 1;   // same dial-out address specified in RegisterDialoutRequest
+  DialoutType type = 2; // type of dialout
+}
+
+// Response sent by target for an unregistration request
+message UnregisterDialoutResponse {
+  // Nothing returned in case of successful unregistration, when unsuccessful status returned by
+  // UnregisterDialout() rpc will have the reason of failure
+}
+
+// Service hosted by device manager and called by TCC to register and unregister subscriptions
+service DialTarget {
+  // Start a dialout from device to TCC
+  rpc RegisterDialout(RegisterDialoutRequest) returns (RegisterDialoutResponse);
+
+  // Stop a dialout from device to TCC
+  rpc UnregisterDialout(UnregisterDialoutRequest) returns (UnregisterDialoutResponse);
+
+  // To check if the service is responding
+  rpc IsAlive(Empty) returns (Empty);
+}
+
+// Acknowledgement sent by TCC for subscription updates received from target
+message UpdateAck {}
+
+message DeviceRequest {
+
+  message CliRequest {
+    string cmd = 1;           // Required CLI command
+    repeated string args = 2; // Each argument as a separate string
+    bool cec_cli = 3;         // If true, prefix "cec_cli"
+    bool json = 4;            // If true, append "--json" for cec_cli, applicable when cec_cli = true
+    google.protobuf.Duration timeout = 5; // Timeout to be used to run the command, defaults to 30s if not set
+  }
+
+  message GnoiSystemSetPackageRequest {
+    repeated gnoi.system.SetPackageRequest req = 1; // expected size = 2
+  }
+
+  message GnoiFilePutRequest { repeated gnoi.file.PutRequest req = 1; }
+
+  string rpc_id = 1;    // unique for each RPC so that the BN can match response to request
+  string device_id = 2; // is RPC for BN or any RN connected to BN, when empty command is executed on BN
+
+  google.protobuf.Any request = 3; // operation or request to be executed on the device
+}
+
+message DeviceResponse {
+  message CliResponse {
+    DeviceRequest.CliRequest cmd = 1;
+    string stdout_op = 2;  // stdout output; will be a json string if cmd.json = true
+    string stderr_op = 3;  // stderr output
+    int32 exit_code = 4;   // exit code of command execution
+    bool timeout = 5;      // did the command timeout?
+    bool truncated = 6;    // was output too long (> 256KB) and truncated?
+    int32 duration_ms = 7; // time taken for command execution
+  }
+
+  string rpc_id = 1;        // same unique RPC id received in DeviceRequest
+  string device_id = 2;     // ID of the device, same as BN's if the command was executed on BN
+  common.Status status = 3; // error received when the command was executed
+
+  google.protobuf.Any response = 4; // result of the operation or request executed on the device
+
+  // A fake DeviceResponse does not contain any real data, used ONLY for heartbeat, debugging etc.
+  bool fake = 9999;
+}
+
+// service hosted by TCC to receive subscription updates and called by target
+service DialTcc {
+  // streaming RPC for pushing subscription updates by target
+  rpc PushSubscriptionUpdates(stream gnmi.SubscribeResponse) returns (UpdateAck);
+
+  // To check if the service is responding
+  rpc IsAlive(Empty) returns (Empty);
+
+  // bidi streaming RPC for pushing DeviceResponse by device to TCS and DeviceRequest from TCS to device
+  rpc Subscribe(stream DeviceResponse) returns (stream DeviceRequest);
+}

@@ -1,0 +1,1924 @@
+1770890654: Warning: Unable to drop privileges to 'mosquitto' because this user does not exist. Trying 'nobody' instead.
+1770890654: mosquitto version 2.0.23 starting
+1770890654: Config loaded from /app/mosquitto.conf.
+1770890654: Opening ipv4 listen socket on port 1883.
+1770890654: mosquitto version 2.0.23 running
+Server started on port:58989
+interface new client is connected on handle:8 from peer:10.0.254.2
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):397 NGHTTP2_HEADERS complete header-frame:1 stream-id:1
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):230 RPC Name:Subscribe
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):332 data-len:140 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):346 actual_length:135
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):377 NGHTTP2_DATA complete data-frame:0 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):384 NGHTTP2_DATA stream-id:1frame->hd.length:140 received-length:135
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):389 complete data-frame:0 stream-id:1 flags:0
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):248 complete data-frame received data-len:135 stream-id:1 starts processing the data
+fn:handle_read:68 DeviceResponse received length:135
+fn:handle_read:71 DeviceResponse parsed successfully
+--- Message as JSON ---
+{
+ "device_id": "S148F2222807602",
+ "response": {
+  "@type": "type.googleapis.com/tnoi.diag.StartDownlinkConnectionsTestRequest",
+  "operation_id": "7x876sml0y",
+  "rn_device_ids": [
+   "S148F2222807602"
+  ],
+  "test_params": {
+   "rate_mbps": 640,
+   "packet_size_bytes": 1518,
+   "duration_s": 15,
+   "num_trials": 1,
+   "mode": "IDENTICAL_TRIALS",
+   "collect_perf_kpis": true,
+   "use_max_rate": true
+  }
+ }
+}
+
+-----------------------
+--- Message as JSON ---
+{
+ "operation_id": "7x876sml0y",
+ "rn_device_ids": [
+  "S148F2222807602"
+ ],
+ "test_params": {
+  "rate_mbps": 640,
+  "packet_size_bytes": 1518,
+  "duration_s": 15,
+  "num_trials": 1,
+  "mode": "IDENTICAL_TRIALS",
+  "collect_perf_kpis": true,
+  "use_max_rate": true
+ }
+}
+
+-----------------------
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):332 data-len:387 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):346 actual_length:382
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):377 NGHTTP2_DATA complete data-frame:0 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):384 NGHTTP2_DATA stream-id:1frame->hd.length:387 received-length:382
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):389 complete data-frame:0 stream-id:1 flags:0
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):248 complete data-frame received data-len:382 stream-id:1 starts processing the data
+fn:handle_read:68 DeviceResponse received length:1168
+fn:handle_read:71 DeviceResponse parsed successfully
+--- Message as JSON ---
+{
+ "device_id": "S148F2222807602",
+ "response": {
+  "@type": "type.googleapis.com/tnoi.diag.GetDownlinkConnectionsTestResultResponse",
+  "operation_id": "7x876sml0y",
+  "status": {
+   "status": "STATUS_OK"
+  },
+  "per_connection_results": [
+   {
+    "rn_device_id": "S148F2222807602",
+    "state": "CONNECTION_UP",
+    "time_elapsed_ns": "15000208480",
+    "trials": [
+     {
+      "time_elapsed_ns": "15000208480",
+      "packets_sent": "1235195",
+      "bytes_sent": "1875026047",
+      "packets_rcvd": "778612",
+      "bytes_rcvd": "1181933016",
+      "throughput_kbps": 630355,
+      "drop_packets": "456583",
+      "drop_bytes": "693093031"
+     }
+    ],
+    "perf_kpis": {
+     "perf_results": [
+      {
+       "timestamp": "1770890685395049187",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 20740430,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890687407422889",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 20841230,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890689401452354",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 20942030,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890691404284869",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21042830,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890693396411640",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21143630,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890695398860390",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21244430,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890697405890580",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21345230,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890699398926073",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21446030,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
+
+-----------------------
+--- Message as JSON ---
+{
+ "operation_id": "7x876sml0y",
+ "status": {
+  "status": "STATUS_OK"
+ },
+ "per_connection_results": [
+  {
+   "rn_device_id": "S148F2222807602",
+   "state": "CONNECTION_UP",
+   "time_elapsed_ns": "15000208480",
+   "trials": [
+    {
+     "time_elapsed_ns": "15000208480",
+     "packets_sent": "1235195",
+     "bytes_sent": "1875026047",
+     "packets_rcvd": "778612",
+     "bytes_rcvd": "1181933016",
+     "throughput_kbps": 630355,
+     "drop_packets": "456583",
+     "drop_bytes": "693093031"
+    }
+   ],
+   "perf_kpis": {
+    "perf_results": [
+     {
+      "timestamp": "1770890685395049187",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 20740430,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890687407422889",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 20841230,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890689401452354",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 20942030,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890691404284869",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21042830,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890693396411640",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21143630,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890695398860390",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21244430,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890697405890580",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21345230,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890699398926073",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21446030,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     }
+    ]
+   }
+  }
+ ]
+}
+
+-----------------------
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):332 data-len:140 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):346 actual_length:135
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):377 NGHTTP2_DATA complete data-frame:0 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):384 NGHTTP2_DATA stream-id:1frame->hd.length:140 received-length:135
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):389 complete data-frame:0 stream-id:1 flags:0
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):248 complete data-frame received data-len:135 stream-id:1 starts processing the data
+fn:handle_read:68 DeviceResponse received length:135
+fn:handle_read:71 DeviceResponse parsed successfully
+--- Message as JSON ---
+{
+ "device_id": "S148F2222807602",
+ "response": {
+  "@type": "type.googleapis.com/tnoi.diag.StartRoundTripConnectionsTestRequest",
+  "operation_id": "grpvuq34je",
+  "rn_device_ids": [
+   "S148F2222807602"
+  ],
+  "test_params": {
+   "rate_mbps": 10,
+   "packet_size_bytes": 1518,
+   "duration_s": 5,
+   "num_trials": 1,
+   "mode": "IDENTICAL_TRIALS",
+   "collect_perf_kpis": true
+  },
+  "use_best_latency_rate": true
+ }
+}
+
+-----------------------
+--- Message as JSON ---
+{
+ "operation_id": "grpvuq34je",
+ "rn_device_ids": [
+  "S148F2222807602"
+ ],
+ "test_params": {
+  "rate_mbps": 10,
+  "packet_size_bytes": 1518,
+  "duration_s": 5,
+  "num_trials": 1,
+  "mode": "IDENTICAL_TRIALS",
+  "collect_perf_kpis": true
+ },
+ "use_best_latency_rate": true
+}
+
+-----------------------
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):332 data-len:315 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):346 actual_length:310
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):377 NGHTTP2_DATA complete data-frame:0 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):384 NGHTTP2_DATA stream-id:1frame->hd.length:315 received-length:310
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):389 complete data-frame:0 stream-id:1 flags:0
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):248 complete data-frame received data-len:310 stream-id:1 starts processing the data
+fn:handle_read:68 DeviceResponse received length:553
+fn:handle_read:71 DeviceResponse parsed successfully
+--- Message as JSON ---
+{
+ "device_id": "S148F2222807602",
+ "response": {
+  "@type": "type.googleapis.com/tnoi.diag.GetRoundTripConnectionsTestResultResponse",
+  "operation_id": "grpvuq34je",
+  "status": {
+   "status": "STATUS_OK"
+  },
+  "per_connection_results": [
+   {
+    "rn_device_id": "S148F2222807602",
+    "state": "CONNECTION_UP",
+    "time_elapsed_ns": "6008184570",
+    "trials": [
+     {
+      "time_elapsed_ns": "6008183745",
+      "packets_sent": "4110",
+      "bytes_sent": "6238980",
+      "packets_rcvd": "4110",
+      "bytes_rcvd": "6238980",
+      "throughput_kbps": 9974,
+      "latency_ms": 6.61766863
+     }
+    ],
+    "perf_kpis": {
+     "perf_results": [
+      {
+       "timestamp": "1770890706265202412",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21559505,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890708276993281",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21660305,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890710269273935",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21761105,
+       "stats_dl": {
+        "rate": 2,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": "NaN",
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
+
+-----------------------
+--- Message as JSON ---
+{
+ "operation_id": "grpvuq34je",
+ "status": {
+  "status": "STATUS_OK"
+ },
+ "per_connection_results": [
+  {
+   "rn_device_id": "S148F2222807602",
+   "state": "CONNECTION_UP",
+   "time_elapsed_ns": "6008184570",
+   "trials": [
+    {
+     "time_elapsed_ns": "6008183745",
+     "packets_sent": "4110",
+     "bytes_sent": "6238980",
+     "packets_rcvd": "4110",
+     "bytes_rcvd": "6238980",
+     "throughput_kbps": 9974,
+     "latency_ms": 6.61766863
+    }
+   ],
+   "perf_kpis": {
+    "perf_results": [
+     {
+      "timestamp": "1770890706265202412",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21559505,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890708276993281",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21660305,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890710269273935",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21761105,
+      "stats_dl": {
+       "rate": 2,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": "NaN",
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     }
+    ]
+   }
+  }
+ ]
+}
+
+-----------------------
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):332 data-len:141 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):346 actual_length:136
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):377 NGHTTP2_DATA complete data-frame:0 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):384 NGHTTP2_DATA stream-id:1frame->hd.length:141 received-length:136
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):389 complete data-frame:0 stream-id:1 flags:0
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):248 complete data-frame received data-len:136 stream-id:1 starts processing the data
+fn:handle_read:68 DeviceResponse received length:136
+fn:handle_read:71 DeviceResponse parsed successfully
+--- Message as JSON ---
+{
+ "device_id": "S148F2222807602",
+ "response": {
+  "@type": "type.googleapis.com/tnoi.diag.StartRoundTripConnectionsTestRequest",
+  "operation_id": "6bppjb4w3w",
+  "rn_device_ids": [
+   "S148F2222807602"
+  ],
+  "test_params": {
+   "rate_mbps": 250,
+   "packet_size_bytes": 1518,
+   "duration_s": 15,
+   "num_trials": 1,
+   "mode": "IDENTICAL_TRIALS",
+   "collect_perf_kpis": true,
+   "use_max_rate": true
+  }
+ }
+}
+
+-----------------------
+--- Message as JSON ---
+{
+ "operation_id": "6bppjb4w3w",
+ "rn_device_ids": [
+  "S148F2222807602"
+ ],
+ "test_params": {
+  "rate_mbps": 250,
+  "packet_size_bytes": 1518,
+  "duration_s": 15,
+  "num_trials": 1,
+  "mode": "IDENTICAL_TRIALS",
+  "collect_perf_kpis": true,
+  "use_max_rate": true
+ }
+}
+
+-----------------------
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):332 data-len:400 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_data_chunk_recv_callback(nghttp2_session*, uint8_t, int32_t, const uint8_t*, size_t, void*):346 actual_length:395
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):377 NGHTTP2_DATA complete data-frame:0 stream-id:1 flags:0
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):384 NGHTTP2_DATA stream-id:1frame->hd.length:400 received-length:395
+fn:static int32_t http2_handler::on_frame_recv_callback(nghttp2_session*, const nghttp2_frame*, void*):389 complete data-frame:0 stream-id:1 flags:0
+fn:int http2_handler::main(const int32_t&, const string&, std::string&, std::string&):248 complete data-frame received data-len:395 stream-id:1 starts processing the data
+fn:handle_read:68 DeviceResponse received length:1214
+fn:handle_read:71 DeviceResponse parsed successfully
+--- Message as JSON ---
+{
+ "device_id": "S148F2222807602",
+ "response": {
+  "@type": "type.googleapis.com/tnoi.diag.GetRoundTripConnectionsTestResultResponse",
+  "operation_id": "6bppjb4w3w",
+  "status": {
+   "status": "STATUS_OK"
+  },
+  "per_connection_results": [
+   {
+    "rn_device_id": "S148F2222807602",
+    "state": "CONNECTION_UP",
+    "time_elapsed_ns": "16015210815",
+    "trials": [
+     {
+      "time_elapsed_ns": "16015209805",
+      "packets_sent": "784404",
+      "bytes_sent": "1190725272",
+      "packets_rcvd": "184694",
+      "bytes_rcvd": "280365492",
+      "throughput_kbps": 140057,
+      "latency_ms": 6245.97217,
+      "drop_packets": "599710",
+      "drop_bytes": "910359780"
+     }
+    ],
+    "perf_kpis": {
+     "perf_results": [
+      {
+       "timestamp": "1770890717195098586",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 21918037,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890719186920694",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22018837,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890721189922212",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22119637,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890723186147916",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22220437,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890725189822099",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22321237,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890727196269765",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22422037,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890729189248330",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22522837,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      },
+      {
+       "timestamp": "1770890731186272049",
+       "path_loss": [
+        102.75,
+        102.25,
+        0,
+        0
+       ],
+       "cumulative_rblocks": 22623637,
+       "stats_dl": {
+        "rate": 407590,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 2548,
+        "rblock_capacity_mimo2": [
+         1274,
+         1274
+        ],
+        "potential_capacity": 567380,
+        "potential_capacity_avg": 567380.25,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 93.9283218,
+        "user_avg_mcs": 16
+       },
+       "stats_ul": {
+        "rate": 451,
+        "reference_snr": 27,
+        "rblock_capacity_mimo1": 566,
+        "rblock_capacity_mimo2": [
+         283,
+         283
+        ],
+        "potential_capacity": 126084,
+        "potential_capacity_avg": 126084.594,
+        "inter_margin_instant": 0.0430245847,
+        "unusable_subbands_instant": 0,
+        "service_latency_avg": 0,
+        "user_avg_mcs": 16
+       },
+       "num_incompatible_connections": 0
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
+
+-----------------------
+--- Message as JSON ---
+{
+ "operation_id": "6bppjb4w3w",
+ "status": {
+  "status": "STATUS_OK"
+ },
+ "per_connection_results": [
+  {
+   "rn_device_id": "S148F2222807602",
+   "state": "CONNECTION_UP",
+   "time_elapsed_ns": "16015210815",
+   "trials": [
+    {
+     "time_elapsed_ns": "16015209805",
+     "packets_sent": "784404",
+     "bytes_sent": "1190725272",
+     "packets_rcvd": "184694",
+     "bytes_rcvd": "280365492",
+     "throughput_kbps": 140057,
+     "latency_ms": 6245.97217,
+     "drop_packets": "599710",
+     "drop_bytes": "910359780"
+    }
+   ],
+   "perf_kpis": {
+    "perf_results": [
+     {
+      "timestamp": "1770890717195098586",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 21918037,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890719186920694",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22018837,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890721189922212",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22119637,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890723186147916",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22220437,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890725189822099",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22321237,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890727196269765",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22422037,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890729189248330",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22522837,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     },
+     {
+      "timestamp": "1770890731186272049",
+      "path_loss": [
+       102.75,
+       102.25,
+       0,
+       0
+      ],
+      "cumulative_rblocks": 22623637,
+      "stats_dl": {
+       "rate": 407590,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 2548,
+       "rblock_capacity_mimo2": [
+        1274,
+        1274
+       ],
+       "potential_capacity": 567380,
+       "potential_capacity_avg": 567380.25,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 93.9283218,
+       "user_avg_mcs": 16
+      },
+      "stats_ul": {
+       "rate": 451,
+       "reference_snr": 27,
+       "rblock_capacity_mimo1": 566,
+       "rblock_capacity_mimo2": [
+        283,
+        283
+       ],
+       "potential_capacity": 126084,
+       "potential_capacity_avg": 126084.594,
+       "inter_margin_instant": 0.0430245847,
+       "unusable_subbands_instant": 0,
+       "service_latency_avg": 0,
+       "user_avg_mcs": 16
+      },
+      "num_incompatible_connections": 0
+     }
+    ]
+   }
+  }
+ ]
+}
+
+-----------------------
+1770890787: mosquitto version 2.0.23 terminating

@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package tnoi.cert;
+
+import "google/protobuf/timestamp.proto";
+import "proto/cert/cert.proto";
+
+service CertificateDownload {
+  // RPC to download certificate from server
+  // DownloadRequest will have CSR if needed
+  rpc StartCertificateDownload(DownloadRequest) returns (DownloadResponse) {}
+
+  // RPC to get CSR parameters from server
+  // This will be only used if new CSR has to be generated
+  rpc GetCSRParams(CSRParamsRequest) returns (CSRParamsResponse) {}
+
+  // RPC to get time from server
+  rpc GetTime(GetTimeRequest) returns (GetTimeResponse) {}
+}
+
+message DownloadRequest {
+  // Certificate Id for certificate to be downloaded
+  string certificate_id = 1;
+
+  // Certificate signing request
+  gnoi.certificate.CSR csr = 2;
+}
+
+message DownloadResponse {
+  // The certificate to be Loaded on the target.
+  gnoi.certificate.Certificate certificate = 1;
+
+  // Certificate Id of the above certificate.
+  string certificate_id = 2;
+
+  // Optional bundle of CA certificates. When not empty, the provided
+  // certificates should squash the existing bundle. This field provides a
+  // simplified means to provision a CA bundle that can be used to validate
+  // other peer's certificates.
+  // To improve performance in the Target, certificates can be ordered.
+  // Groups of chained certificates should be last, where within, the root
+  // certificate is the last one. E.g.:
+  // CertA, CertB, CertB-Root, CertC, CertC-Intermediate, CertC-Root
+  // Note that on a forward looking iteration, CA Certificates will be managed
+  // by a dedicated gNOI service.
+  repeated gnoi.certificate.Certificate ca_certificates = 3;
+}
+
+message CSRParamsRequest {
+  // The certificate id with which this CSR will be associated.
+  string certificate_id = 1;
+}
+
+message CSRParamsResponse {
+  // Parameters for creating a CSR.
+  gnoi.certificate.CSRParams csr_params = 1;
+  // The certificate id with which this CSR will be associated. The target
+  // configuration should bind an entity which wants to use a certificate to
+  // the certificate_id it should use.
+  string certificate_id = 2;
+}
+
+message GetTimeRequest {}
+
+message GetTimeResponse {
+  // Current time at server in Timestamp format
+  google.protobuf.Timestamp current_time = 1;
+}

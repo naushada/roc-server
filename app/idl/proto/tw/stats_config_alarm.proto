@@ -1,0 +1,181 @@
+syntax = "proto3";
+import "proto/tw/tw_common.proto";
+import "google/protobuf/any.proto";
+import "proto/interface/tmac/alarm.proto";
+import "proto/gnmi/gnmi.proto";
+
+package cmf;
+option go_package = "cmf/proto/stats;stats";
+
+// Defines messages used in device manager <=> Module communication
+
+// Used by modules to register with device manager on Activate()
+message RegisterModuleRequest {
+  string module_name = 1;
+  repeated string stats_path = 2;       // Paths supported for statistics by a module.
+  repeated string config_path = 3;      // Paths supported for configuration by a module.
+  repeated tmac.Alarm alarm_source = 4; // Alarm sources of a module.
+}
+
+// Used by modules to un-register with device manager on Unload()
+message UnregisterModuleRequest { string module_name = 1; }
+
+// Subscription message received by modules from device manager.
+message SubscriptionRequest {
+  uint32 id = 1; // Unique id assigned to each subscription by devmgr before forwarding it to a Module.
+  gnmi.Subscription subscription = 2;
+}
+
+// Response sent by modules to device manager for Subscribe()
+message SubscriptionResponse {
+  common.Status status = 1;
+  SubscriptionRequest sub_req = 2; // subscription request received
+  string module = 3;               // module which is sending this response
+}
+
+// Subscription updates sent by modules to device manager.
+message SubscriptionUpdate {
+  repeated uint32 id = 1; // Unique id received in SubscriptionRequest.
+  oneof update {
+    gnmi.SubscribeResponse gnmi = 2;
+
+    YangProtoResponse yang_proto = 3;
+  }
+  int64 timestamp = 4;    // Timestamp in nanoseconds since Epoch.
+  gnmi.Path req_path = 5; // Requested path
+  string module = 6;      // module-name
+}
+
+// Message sent by gnmi service to device manager and device manager to modules to cancel a subscription.
+message StopSubscriptionRequest {
+  uint32 id = 1; // Unique id sent in SubscriptionRequest.
+}
+
+// message sent from module to device manager to indicate status of
+// StopSubscriptionRequest
+message StopSubscriptionResponse {
+  uint32 id = 1;     // copied from request
+  string module = 2; // module-name
+}
+
+// Message sent by device manager to module to set a configuration.
+// device manager sends this message with dry_run one to check if the configuration can be
+// applied, to be able to apply or reject all configurations in a gnmi::Set() request.
+message SetConfigRequest {
+  bool dry_run = 1;            // To check if SetRequest can sail through
+  gnmi.SetRequest request = 2; // Configuration to be set
+}
+
+// Response sent by modules to device manager for SET()
+message SetConfigResponse {
+  common.Status status = 1;
+  gnmi.SetResponse set_response = 2; // Populated when status is success
+  string module = 3;                 // name of module sending this response
+}
+
+// Request sent by gNMI service to device manager for GET()
+message GetStatsGnmiRequest {
+  uint64 req_idx = 1; // index of response object in a map that stores the gnmi.GetResponse to be updated
+  gnmi.GetRequest get_req = 2;
+  string sensor_group =
+      3; // sensor-group for leaf filtering (e.g., "custom-metrics" for grpc-tunnel requests)
+}
+
+// Response sent by device manager to gNMI service for GET()
+message GetStatsGnmiResponse { common.Status status = 1; }
+
+// Generic proto response prepared by producers
+message YangProtoResponse {
+  // this prefix will be used to fill the gNMI notification prefix
+  string prefix = 1;
+  // google::protobuf::Message type that we are packing in Any (msg_rsp)
+  // eg: fwa.Device.Debug
+  string type_name = 2;
+  google.protobuf.Any msg = 3;
+  bool bypass_suppression = 4;
+  string device_id = 5;       // serial number of RN to uniquely distinguish the RN stats
+  bool clear_cache_entry = 6; // flag used to remove the cached entry of RN on connection down response
+}
+
+// Response sent by modules to device manager for GET()
+message GetStatsResponse {
+  common.Status status = 1;
+  oneof response {
+    // gNMI notification-proto response
+    gnmi.GetResponse gnmi = 2;
+    // yang-proto response
+    YangProtoResponse yang_proto = 3;
+  }
+}
+
+// Request for starting a new gnmi subscription sent by gnmi service to device manager
+message StartSubscriptionRequest {
+  string peer_addr = 1;             // gnmi peer/client address
+  SubscribeDataRequest request = 2; // subscription request
+}
+
+// Request to add a new subscription to an ongoing subscription
+message SubscribeDataRequest {
+  uint32 sub_id = 1;                 // id of subscription
+  gnmi.SubscribeRequest request = 2; // gNMI subscription request
+  bool is_dial_out = 3;              // flag to indicate if its a dial-out subscription
+  string sensor_group = 4;
+}
+
+// Response to add a new subscription to an ongoing subscription sent by device manager
+message SubscribeDataResponse {
+  common.Status status = 1;
+  gnmi.SubscribeRequest failed_request = 2; // failed gNMI subscription request
+  uint32 sub_id = 3; // id of subscription started, meaningful only when status is success
+}
+
+// Response sent by modules to device manage for MODIFIED_CONFIG message
+message ConfigResponse {
+  common.Status status = 1;
+  gnmi.SetRequest config = 3; // Populated only when status is Ok.
+}
+
+// sent by a module to device manager for updating an alarm, applicable only for alarms with thresholds
+message UpdateAlarmMsg {
+  string id = 1;                   // Id/name of the alarm
+  string resource = 2;             // Absolute yang path of the alarm source
+  string text = 3;                 // Description of the alarm
+  tmac.AlarmSeverity severity = 4; // Severity of the alarm
+  gnmi.TypedValue current_val = 5; // Current value, used only when an alarm has thresholds
+  string device_id = 6;            // serial number to uniquely distinguish the rn alarms mainted by bn
+}
+
+// sent by a module to device manager for raising an alarm
+message RaiseAlarmMsg {
+  string id = 1;                   // Id/name of the alarm
+  string resource = 2;             // Absolute yang path of the alarm source
+  tmac.AlarmSeverity severity = 3; // Severity of the alarm being raised
+  string text = 4;                 // Description of the alarm
+  uint64 time_created = 5;         // Time when the alarm was last raised, nanoseconds from Unix epoch
+  gnmi.TypedValue current_val = 6; // Current value, used only when an alarm has thresholds
+  bool raised_pre_act = 7;         // When true, raise count is not incremented by device manager
+  string device_id = 8;            // serial number to uniquely distinguish the rn alarm mainted by bn
+  tmac.RaiseAction raise_act = 9;  // raise action to be used
+  string module_name = 10;         // register the alarm when this is not empty
+  int32 module_pid = 11;           // pid of the module
+}
+
+// sent by a module to device manager for clearing an alarm
+message ClearAlarmMsg {
+  string id = 1;                   // Id/name of the alarm
+  string resource = 2;             // Absolute yang path of the alarm source
+  string text = 3;                 // Description of remediation
+  gnmi.TypedValue current_val = 4; // Current value, used only when an alarm has thresholds
+  string device_id = 5;            // serial number to uniquely distinguish the rn alarm maintained by bn
+  uint64 time_cleared = 6;         // Time when the alarm was last cleared, nanoseconds from Unix epoch
+}
+
+// sent by a module to device manager for setting alarm snapshot; for alarms with generate_snapshot = true
+message SetAlarmSnapshotMsg {
+  repeated string id = 1;
+  repeated string resource = 2;
+  repeated string snapshot = 3;
+}
+
+// sent by a mac to device manager to remove the RN alarm entry on rn disconnect
+message UnregisterRNAlarmMsg { string device_id = 1; }

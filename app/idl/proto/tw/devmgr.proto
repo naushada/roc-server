@@ -1,0 +1,263 @@
+syntax = "proto3";
+
+import "proto/tw/tw_common.proto";
+import "proto/tw/tnmi_dialout.proto";
+import "proto/interface/tmac/alarm.proto";
+import "proto/gnmi/gnmi.proto";
+
+// package devmgr defines messages used for device manager's CLI commands
+package devmgr;
+option go_package = "cmf/proto/devmgr;devmgr";
+
+message PathInfo {
+  string path = 1;   // path registered for config/stats
+  string module = 2; // module registered for the path
+}
+
+// list of paths
+message PathList { repeated PathInfo path = 1; }
+
+// Response for "dev_config_list" CLI command
+message ListConfigPathsResponse {
+  common.Status status = 1;
+  PathList path_list = 2;
+}
+
+// Response for "dev_stat_list" CLI command
+message ListStatPathsResponse {
+  common.Status status = 1;
+  PathList path_list = 2;
+}
+
+// Message for showing gnmi statistics of Subscription/Get requests
+message GnmiStats {
+  uint64 responses = 1;       // Number of gnmi::SubscribeResponse or gnmi::GetResponse sent
+  uint64 notifications = 2;   // Number of gnmi::Notification sent
+  uint64 bytes = 3;           // Number of bytes of data sent
+  uint64 notfns_updt_cnt = 4; // Number of gnmi::Update sent
+}
+
+// detail stats of gnmi clients
+message GnmiClientStats {
+  uint64 updts_recd = 1;
+  uint64 updts_sent = 2;
+  uint64 updts_send_failed = 3;
+  uint64 updts_dropped = 4;    // number of updates dropped to make space for new updates in the queue
+  uint64 updts_stale = 5;      // number of stale updates that were dropped
+  uint64 queue_size = 6;       // number of updates currently in the queue
+  uint32 mem_used = 7;         // memory used by all the updates in the queue
+  uint32 queue_cap = 8;        // capacity of the queue
+  uint64 yang_conv_fail = 9;   // number of times yang proto conversion has failed
+  uint64 yang_updt_empty = 10; // number of times yang proto update was empty and dropped
+}
+
+// a subscription path and the streaming interval
+message PathInterval {
+  string path = 1;
+  uint64 sample_interval_ms = 2;
+}
+
+// detail stats of subscriptions
+message SubscriptionStats {
+  uint32 id = 1;                          // subscription id
+  string address = 2;                     // peer address
+  string sensor_group = 3;                // a subscription can also use a sensor group instead of paths
+  bool is_streaming = 4;                  // is streaming happening? (for dial-out)
+  bool ever_streamed = 5;                 // did streaming ever happen? (for dial-out)
+  repeated PathInterval subscription = 6; // list of subscribed paths and their interval
+  uint64 start_time_ns = 7;               // when was it started
+  uint64 restart_time_ns = 8;             // when was it restarted (for dial-out)
+  uint64 strm_failure_reset_time_ns = 9;  // time when streaming was reset for connection fail(for dial-out)
+  uint64 strm_self_reset_time_ns = 10;    // time when streaming was reset after 15 min (for dial-out)
+  uint32 restart_cnt = 11;                // number of times dialout client has been restarted (for dial-out)
+  uint32 strm_failure_reset_cnt =
+      12; // number times streaming has been reset for connection fail  (for dial-out)
+  uint32 strm_self_reset_cnt = 13; // number times streaming has been reset after 15 min (for dial-out)
+  GnmiStats gnmi_stats = 14;
+  GnmiClientStats client_stats = 15;
+
+  // Counters for suppress redundant cache of subscriptions
+  uint32 sup_red_cache_rn_cnt = 16;   // Number of RN maps
+  uint32 sup_red_cache_local_sz = 17; // Number of entries in local map
+  uint32 sup_red_cache_rn_sz = 18;    // Number of entries in all RN maps
+  uint64 sup_red_cache_bytes = 19;    // Memory used by local and RN maps
+}
+
+message DialoutStats {
+  bool connected = 1;        // Is it currently connected?
+  string start_time = 2;     // String representation of start_time_s
+  string restart_time = 3;   // String representation of restart_time_s
+  uint32 start_cnt = 4;      // Successful stream starts
+  uint32 start_fail = 5;     // Failed stream starts
+  uint64 start_time_s = 6;   // Time started (since Unix epoch in seconds)
+  uint64 restart_time_s = 7; // Time last restarted (since Unix epoch in seconds)
+  uint64 rx_cnt = 8;         // Successful reads
+  uint32 rx_fail = 9;        // Failed reads
+  uint64 rx_sz = 10;         // Total bytes received
+  uint64 tx_cnt = 11;        // Successful writes
+  uint32 tx_fail = 12;       // Failed writes
+  uint64 tx_sz = 13;         // Total bytes sent
+  uint32 que_cnt = 14;       // Total packets queued for sending
+  uint64 que_sz = 15;        // Total bytes queued for sending
+  uint32 drop_cnt = 16;      // Total drop count
+  uint64 drop_sz = 17;       // Total bytes dropped
+  uint32 tx_done_cnt = 18;   // Successful WritesDone() completions
+  uint32 tx_done_fail = 19;  // Failed WritesDone() completions
+  uint32 finish_cnt = 20;    // Successful Finish() completions
+  uint32 finish_fail = 21;   // Failed Finish() completions
+}
+
+// detail stats for Bidi tNXI (commands) dialout
+message TnxiDialoutStats {
+  DialoutStats dialout = 1;
+  string address = 2;
+
+  message CommandStats {
+    uint32 succ_cnt = 1; // command successful count
+    uint32 fail_cnt = 2; // command failure count
+  }
+  CommandStats command = 3;
+}
+
+// detail stats for Bidi gRPC tunnel dialout
+message GrpcDialoutStats {
+  DialoutStats register = 1;
+  DialoutStats tunnel = 2;
+  string address = 3;
+
+  message SessionStats {
+    uint32 open_cnt = 1;  // number of sessions opened so far
+    uint32 close_cnt = 2; // number of sessions closed gracefully so far
+    uint32 drop_cnt = 3;  // number of sessions dropped abruptly so far, due to server going away etc.
+  }
+  SessionStats session = 4;
+}
+
+message GrpcTunnelRequest {
+  // ID, same as the task id used to start the dialout
+  string id = 1;
+
+  // If empty, address is derived from default 'registration' dialout
+  string addr = 2;
+
+  // Unique target-identifier used to register with grpc-tunnel service
+  tnmi.RegisterDialoutRequest.Identity identity = 3;
+
+  // Authentication method used to connect with grpc-tunnel service
+  tnmi.RegisterDialoutRequest.AuthMethod auth_method = 4;
+}
+
+// details of dial-out or dial-in subscriptions
+message SubscriptionDetails {
+  uint32 count = 1;
+  repeated SubscriptionStats subscription = 2;
+}
+
+// list of all subscriptions
+message Subscriptions {
+  SubscriptionDetails dialin = 1;
+  SubscriptionDetails dialout = 2;
+  TnxiDialoutStats tnxi = 3;          // will be empty if tnxi (commands) dialout is not running
+  repeated GrpcDialoutStats grpc = 4; // will be empty if gRPC tunnel dialout is not running
+}
+
+// Response for dev_show_stats CLI command
+message ShowStatisticsResponse {
+  common.Status status = 1;
+  Subscriptions subscriptions = 2;
+  GnmiStats get_stats = 3;    // statistics for all Get(...) requests served
+  GnmiStats global_stats = 4; // statistics for all gnmi Get(...), subscribe(...)
+}
+
+// Response for dev_apply_config CLI command
+message ApplyConfigResponse { common.Status status = 1; }
+
+// Response for dev_show_config CLI command
+message ShowConfigResponse {
+  common.Status status = 1;
+  gnmi.SetRequest config = 2;
+}
+
+// Request for dev_stop_dialout command
+message StopDialoutRequest { repeated uint32 id = 1; }
+
+// Request for dev_stop_dialout command
+message StopDialoutAddrRequest { repeated string address = 1; }
+
+// Response for dev_stop_dialout command
+message StopDialoutResponse { common.Status status = 1; }
+
+// Response for dev_start_dialout command
+message StartDialoutResponse {
+  common.Status status = 1;
+  uint32 id = 2;
+}
+
+// message for dumping dialout updates into a file in /tmp
+message StartDialoutDumpRequest {
+  uint32 id = 1;    // id of the dialout
+  uint32 dur_m = 2; // duration (minutes) for which the dialout data must be dumped to a file in /tmp
+}
+
+// Response for dev_stop_tnxi_dialout command
+message StopTnxiDialoutResponse { common.Status status = 1; }
+
+// Response for dev_start_tnxi_dialout command
+message StartTnxiDialoutResponse { common.Status status = 1; }
+
+// Response for dev_stop_grpc_dialout command
+message StopGrpcDialoutResponse { common.Status status = 1; }
+
+// Response for dev_start_grpc_dialout command
+message StartGrpcDialoutResponse { common.Status status = 1; }
+
+// Request for grpc service restart
+message RestartGrpcServiceRequest { string reason = 1; }
+
+// Response for grpc service restart message
+message RestartGrpcServiceResponse { common.Status status = 1; }
+
+// Request for alarms_show cli command
+message ShowAlarmsRequest {
+  message FilterStrings { repeated string filter = 1; }
+  oneof filter {
+    // used for programmatic query, if non-zero send only the modified alarms since this time stamp,
+    // if 0 only the alarms which have raise_count > 0
+    uint64 modified_after = 1;
+    FilterStrings filters = 2; // string based filters
+  }
+  enum OutputType {
+    OBJ = 0;  // Send only alarm objects
+    TEXT = 1; // Send only text
+  }
+  OutputType output_type = 3;
+}
+
+// Response for alarms_show cli command
+message ShowAlarmsResponse {
+  common.Status status = 1;
+  repeated tmac.Alarm alarm = 2;
+  // this time stamp can be sent in the next ShowAlarmsRequest to get only the modified alarms since then
+  uint64 time_stamp = 3; // monotonic time when this response was generated
+}
+
+// Response for alarm_raise cli command
+message RaiseAlarmResponse { common.Status status = 1; }
+
+// Response for alarm_clear cli command
+message ClearAlarmResponse { common.Status status = 1; }
+
+// Response for alarm_update cli command
+message UpdateAlarmResponse { common.Status status = 1; }
+
+// Request for boot time adjustment,
+// any timestamp before GPS sync will be corrected
+message BootTimeAdjustment {
+  // Alarm time offset in nanoseconds for alarms raised before GPS sync
+  uint64 time_offset_ns = 1;
+}
+
+// Response from an attempt to fetch the default dialout URL from 'Central' service
+message DialoutUrlFetchResult {
+  common.Status status = 1; // on success status.msg is the dialout url
+}

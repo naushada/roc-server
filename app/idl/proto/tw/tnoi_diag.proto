@@ -1,0 +1,650 @@
+syntax = "proto3";
+
+package tnoi.diag;
+
+import "google/protobuf/timestamp.proto";
+import "proto/system/system.proto";
+import "proto/grpc/status.proto";
+
+// This Diag service adds RPC to perform  diagnostic operations:
+// 1- Round trip connection test related RPCs: Used to diagnose single connection or
+//    sector using different sets of connections (best performing, worst performing,
+//    average performing) in uplink and downlink direction. BN generates traffic and
+//    RN reflects to check round trip performance.
+// 2- Downlink connection test related RPCs: Used to diagnose only downlink traffic for
+//    single link or sector using different sets of connections (best performing,
+//    worst performing, average performing).BN only generated and send traffics to RN.
+// 3- Traffic Port test related RPCs: Used to perform test on external ports, BN generates
+//    traffic and sends to given external port.
+// Note: By connection here we refer to BN-RN connection identified by RN
+//       system serial number(rn_device_id)
+// Note: By "port" we refer to a backhaul port on an BN
+
+service Diag {
+  // Starts a round trip connection test operation on a given set of connections. Each operation
+  // is uniquely identified by an ID, which is given by the gnoi client. The client can then
+  // use this ID to stop the operation and/or to get the test results. This RPC is expected to
+  // return error status in following situation:
+  // - When given connection(RN) is already under downlink connection test
+  // - When given test instance is already in progress
+  // - In case of given invalid input parameter
+  rpc StartRoundTripConnectionsTest(StartRoundTripConnectionsTestRequest)
+      returns (StartRoundTripConnectionsTestResponse) {}
+
+  // Stop an already in-progress round trip connection test operation. The client uses operation
+  // ID it previously used when starting the operation. This RPC is expected to return an error
+  // status in the following situations:
+  // - When no test , which matches given operation ID.
+  rpc StopRoundTripConnectionsTest(StopRoundTripConnectionsTestRequest)
+      returns (StopRoundTripConnectionsTestResponse) {}
+
+  // Get Round trip connection test result during the operation or after it completes.
+  // The client uses the operation ID it previously used when starting the operation to
+  // query it. The device is expected to keep the results for last operation.
+  // This RPC is expected to return error status in the following situations:
+  // - When no operation exist, which matches given operation ID
+  rpc GetRoundTripConnectionsTestResult(GetRoundTripConnectionsTestResultRequest)
+      returns (GetRoundTripConnectionsTestResultResponse) {}
+
+  rpc GetNetworkEntryHistory(NetworkEntryHistoryRequest) returns (NetworkEntryHistoryResponse) {}
+
+  // Starts a downlink connection test operation on a given set of connections. Each operation
+  // is uniquely identified by an ID, which is given by the gnoi client. The client can then
+  // use this ID to stop the operation and/or to get the test results. This RPC is expected to
+  // return error status in following situation:
+  // - When given connection(RN) is already under round trip connection test
+  // - When given test instance is already in progress
+  // - In case of given invalid input parameter
+  rpc StartDownlinkConnectionsTest(StartDownlinkConnectionsTestRequest)
+      returns (StartDownlinkConnectionsTestResponse) {}
+
+  // Stop an already in-progress downlink connection test operation. The client uses operation
+  // ID it previously used when starting the operation. This RPC is expected to return an error
+  // status in the following situations:
+  // - When no test , which matches given operation ID.
+  rpc StopDownlinkConnectionsTest(StopDownlinkConnectionsTestRequest)
+      returns (StopDownlinkConnectionsTestResponse) {}
+
+  // Get downlink connection test result during the operation or after it completes.
+  // The client uses the operation ID it previously used when starting the operation to
+  // query it. The device is expected to keep the results for last operation.
+  // This RPC is expected to return error status in the following situations:
+  // - When no operation exist, which matches given operation ID
+  rpc GetDownlinkConnectionsTestResult(GetDownlinkConnectionsTestResultRequest)
+      returns (GetDownlinkConnectionsTestResultResponse) {}
+
+  // Starts a test to generate and send traffic on backhaul network port. Each  operation
+  // is uniquely identified by an ID, which is given by the gnoi client.The client can then
+  // use this ID to stop the operation and /or get the test results. This RPC is expected to
+  // return error status in following situation:
+  // - When given input parameter is invalid
+  // - When given port is not running
+  // - When given test is already in progress
+  rpc StartBackhaulTrafficTest(StartBackhaulTrafficTestRequest) returns (StartBackhaulTrafficTestResponse) {}
+
+  // Stop an already in-progress downlink connection test operation. The client uses operation
+  // ID it previously used when starting the operation. This RPC is expected to return an error
+  // status in the following situations:
+  // - When no test , which matches given operation ID.
+  rpc StopBackhaulTrafficTest(StopBackhaulTrafficTestRequest) returns (StopBackhaulTrafficTestResponse) {}
+
+  // Get backhaul traffic test result during the operation or after it completes.
+  // The client uses the operation ID it previously used when starting the operation to
+  // query it. The device is expected to keep the results for last operation.
+  // This RPC is expected to return error status in the following situations:
+  // - When no operation exist, which matches given operation ID
+  rpc GetBackhaulTrafficTestResult(GetBackhaulTrafficTestResultRequest)
+      returns (GetBackhaulTrafficTestResultResponse) {}
+
+  // Starts a management diagnostic test operation
+  // Each operation is uniquely identified by an ID, which is given by the gnoi client.
+  // The client can then use this ID to stop the operation and/or
+  // to get the test results.
+  // This RPC is expected to return
+  // STATUS_OK  : on success
+  // return error status in following situations:
+  // - TEST_IN_PROGRESS          : Requested test is already in progress
+  // - INVALID_INPUT_PARAMS      : Invalid test parameters e.g: if none of the tests are selected
+  rpc StartMgmtPlaneTest(StartMgmtPlaneTestRequest) returns (StartMgmtPlaneTestResponse) {}
+
+  // Stop a management diagnostic test operation
+  // This RPC is expected to return
+  // STATUS_OK  : on success
+  // error status in following situations:
+  // - OPERATION_ID_NOT_FOUND    : Invalid ID
+  // - OPERATION_ALREADY_STOPPED : operation already stopped
+  rpc StopMgmtPlaneTest(StopMgmtPlaneTestRequest) returns (StopMgmtPlaneTestResponse) {}
+
+  // Get a management diagnostic test result
+  // This RPC is expected to return
+  // STATUS_OK         : operation is fininshed
+  // TEST_IN_PROGRESS  : test in progress
+  // error status in following situations:
+  // - OPERATION_ID_NOT_FOUND    : Invalid ID
+  rpc GetMgmtPlaneTestResult(GetMgmtPlaneTestResultRequest) returns (GetMgmtPlaneTestResultResponse) {}
+
+  // Start Cable diagnostics test
+  // This RPC is expected to return
+  // STATUS_OK         : operation is fininshed
+  rpc StartCableTest(StartCableTestRequest) returns (StartCableTestResponse) {}
+
+  // Get a cable diagnostic test result
+  // This RPC is expected to return
+  // STATUS_OK         : operation is fininshed
+  rpc GetCableTestResult(GetCableTestResultRequest) returns (GetCableTestResultResponse) {}
+
+  // Starts spectrum scan operation
+  rpc StartSpectrumScan(StartSpectrumScanRequest) returns (StartSpectrumScanResponse);
+
+  // Stops spectrum scan operation
+  rpc StopSpectrumScan(StopSpectrumScanRequest) returns (StopSpectrumScanResponse);
+
+  // Get result of spectrum scan
+  rpc GetSpectrumScanResult(GetSpectrumScanResultRequest) returns (GetSpectrumScanResultResponse);
+}
+
+message TestStatus {
+  enum TestStatusCode {
+    // default invalid choice.
+    STATUS_UNKNOWN = 0;
+    // operation ID unknown
+    OPERATION_ID_NOT_FOUND = 1;
+    // operation id is in use
+    OPERATION_ID_IN_USE = 2;
+    // Operation already stopped
+    OPERATION_ALREADY_STOPPED = 3;
+    // Start, Stop, Get were processed successfully.
+    STATUS_OK = 4;
+    // exceeds count for maximum supported connections
+    MAX_CONNECTIONS_EXCEEDED = 5;
+    // Invalid one or more input parameters
+    INVALID_INPUT_PARAMS = 6;
+    // low level switch configuration failure
+    CONFIG_FAILURE = 7;
+    // selected connection/s is already in test, cannot include in more than one test
+    CONNECTIONS_ALREADY_IN_TEST = 8;
+    // Requested operation is already in progress
+    TEST_IN_PROGRESS = 9;
+    // test request for all down connections
+    ALL_CONNECTIONS_DOWN = 10;
+    // test failed
+    STATUS_FAILED = 11;
+  }
+  TestStatusCode status = 1;
+  string reason = 2;
+}
+
+enum TestMode {
+  // default invalid mode
+  INVALID_MODE = 0;
+  // All trials tested with same given rate
+  IDENTICAL_TRIALS = 1;
+}
+
+message CommonTestParams {
+  // Rate at which traffic is generated
+  uint32 rate_mbps = 1;
+  // Generated packet size in bytes
+  uint32 packet_size_bytes = 2;
+  // Duration of each trial in seconds
+  uint32 duration_s = 3;
+  // Number of trials performed
+  uint32 num_trials = 4;
+  // Test mode, currently it is identical trials
+  TestMode mode = 5;
+  //  flag to indicate if device need to send additional performance kpis
+  bool collect_perf_kpis = 6;
+  // flag to use max rate or whatever is sent in diag test
+  bool use_max_rate = 7;
+}
+
+message StartRoundTripConnectionsTestRequest {
+  // used to get test result or stop the test
+  string operation_id = 1;
+  // list of given RN device id's
+  // maximum 16 is supported
+  repeated string rn_device_ids = 2;
+  // Common test paramters
+  CommonTestParams test_params = 3;
+  // used for diag latency test to get best latency
+  bool use_best_latency_rate = 4;
+}
+
+message StartRoundTripConnectionsTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // test request status
+  TestStatus status = 2;
+  // list of UP and valid RN's on which test
+  // has started
+  repeated string rn_device_ids = 3;
+}
+
+message StopRoundTripConnectionsTestRequest { string operation_id = 1; }
+
+message StopRoundTripConnectionsTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // stop request status
+  TestStatus status = 2;
+}
+
+message PerTrialConnectionResult {
+  // per trial time elapsed in nanoseconds
+  // basically time difference between trial start
+  // time and time at which stats was collected
+  uint64 time_elapsed_ns = 1;
+  // number of packet sent
+  uint64 packets_sent = 2;
+  // number of bytes sent
+  uint64 bytes_sent = 3;
+  // number of packet received
+  uint64 packets_rcvd = 4;
+  // number of bytes received
+  uint64 bytes_rcvd = 5;
+  // connection throught in kbps
+  uint32 throughput_kbps = 6;
+  // latency in ms, applicable for round trip test
+  float latency_ms = 7;
+  // packets drop count
+  uint64 drop_packets = 8;
+  // bytes drop count
+  uint64 drop_bytes = 9;
+}
+
+message Stats {
+  uint32 rate = 1;
+  uint32 reference_snr = 2;
+  uint32 rblock_capacity_mimo1 = 3;
+  repeated uint32 rblock_capacity_mimo2 = 4;
+  uint32 potential_capacity = 5;
+  optional float potential_capacity_avg = 6;
+  optional float inter_margin_instant = 7;
+  optional float unusable_subbands_instant = 8;
+  optional float service_latency_avg = 9;
+  optional float user_avg_mcs = 10;
+}
+
+message PerformanceKPIResult {
+  uint64 timestamp = 1;
+  repeated float path_loss = 2;
+  uint32 cumulative_rblocks = 3;
+  Stats stats_dl = 4;
+  Stats stats_ul = 5;
+  optional uint32 num_incompatible_connections = 6;
+}
+
+message PerformanceKPIs { repeated PerformanceKPIResult perf_results = 1; }
+
+message ConnectionTestResult {
+  enum ConnectionState {
+    // default invalid state
+    INVALID_STATE = 0;
+    CONNECTION_UP = 1;
+    CONNECTION_DOWN = 2;
+  }
+  string rn_device_id = 1;
+  ConnectionState state = 2;
+  // Total time elapsed in nanoseconds
+  // basically time difference between start
+  // time and time at which stats was collected
+  uint64 time_elapsed_ns = 3;
+  repeated PerTrialConnectionResult trials = 5;
+  PerformanceKPIs perf_kpis = 6; // Added only when KPIs is requested by start test rpc using "send_lpi"
+}
+
+message GetRoundTripConnectionsTestResultRequest { string operation_id = 1; }
+
+message GetRoundTripConnectionsTestResultResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  TestStatus status = 2;
+  repeated ConnectionTestResult per_connection_results = 3;
+}
+
+message StartDownlinkConnectionsTestRequest {
+  // used to get test result or stop the test
+  string operation_id = 1;
+  // list of given RN device id's
+  // maximum 16 is supported
+  repeated string rn_device_ids = 2;
+  // Common test paramters
+  CommonTestParams test_params = 3;
+}
+
+message StartDownlinkConnectionsTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // test request status
+  TestStatus status = 2;
+  // list of UP and valid RN's on which test
+  // has started
+  repeated string rn_device_ids = 3;
+}
+
+message StopDownlinkConnectionsTestRequest { string operation_id = 1; }
+
+message StopDownlinkConnectionsTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // stop request status
+  TestStatus status = 2;
+}
+
+message GetDownlinkConnectionsTestResultRequest { string operation_id = 1; }
+
+message GetDownlinkConnectionsTestResultResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  TestStatus status = 2;
+  repeated ConnectionTestResult per_connection_results = 3;
+}
+
+message StartBackhaulTrafficTestRequest {
+  // used to get test result or stop the test
+  string operation_id = 1;
+  // Backhaul interface name
+  string interface = 2;
+  // Peer Port mac address
+  string dst_mac = 3;
+  // common test parameters
+  CommonTestParams test_params = 4;
+}
+
+message StartBackhaulTrafficTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // test request status
+  TestStatus status = 2;
+}
+
+message StopBackhaulTrafficTestRequest { string operation_id = 1; }
+
+message StopBackhaulTrafficTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // stop request status
+  TestStatus status = 2;
+}
+
+message GetBackhaulTrafficTestResultRequest { string operation_id = 1; }
+
+message PerTrialBackhaulResult {
+  // Per trial time elapsed in nanoseconds
+  // basically time difference between start
+  // time and time at which stats was collected
+  uint64 time_elapsed_ns = 1;
+  uint64 packets_sent = 2;
+  uint64 bytes_sent = 3;
+}
+
+message BackhaulTestResult {
+  // Total time elapsed in nanoseconds
+  // basically time difference between start
+  // time and time at which stats was collected
+  uint64 time_elapsed_ns = 1;
+  string interface = 2;
+  string dst_mac = 3;
+
+  // trial results
+  repeated PerTrialBackhaulResult trials = 4;
+}
+
+message GetBackhaulTrafficTestResultResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  TestStatus status = 2;
+  BackhaulTestResult backhaul_result = 3;
+}
+
+//------------------------------------------------------------------------------------------------------------
+//                               Managment diagnostics Messages
+//------------------------------------------------------------------------------------------------------------
+
+// Actual messages
+message StartMgmtPlaneTestRequest {
+  // used to get test result or stop the test
+  string operation_id = 1;
+  // Common test paramaters
+  MgmtPlaneTestParams test_params = 2;
+};
+
+message StartMgmtPlaneTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // test request status
+  TestStatus status = 2;
+};
+
+message StopMgmtPlaneTestRequest { string operation_id = 1; };
+
+message StopMgmtPlaneTestResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  // test request status
+  TestStatus status = 2;
+};
+
+message GetMgmtPlaneTestResultRequest {
+  // operation ID given in request
+  string operation_id = 1;
+};
+
+message GetMgmtPlaneTestResultResponse {
+  // operation ID given in request
+  string operation_id = 1;
+  TestStatus status = 2;
+
+  MgmtPlaneTestResult results = 3;
+  // Other common management plane passively collected data
+};
+
+message MgmtPlaneTestParams { MgmtPlaneTestData test_data = 1; };
+
+message DnsRequest {
+  string url = 1;              // url
+  repeated string servers = 2; // dns server list, if empty then system default nameservers are used
+};
+
+message DnsResponse {
+  google.grpc.Status status = 1;
+  repeated string ip_address = 2; // list of ip address
+};
+
+message DnsData {
+  google.grpc.Status status = 1;
+  DnsRequest request = 2;
+  DnsResponse response = 3;
+};
+
+message PingData {
+  google.grpc.Status status = 1;
+  gnoi.system.PingRequest request = 2;
+  gnoi.system.PingResponse response = 3;
+};
+
+message TracerouteData {
+  google.grpc.Status status = 1;
+  gnoi.system.TracerouteRequest request = 2;
+  repeated gnoi.system.TracerouteResponse response = 3;
+};
+
+message MgmtPlaneTestData {
+  repeated DnsRequest dns = 1;
+  repeated gnoi.system.PingRequest ping = 2;
+  repeated gnoi.system.TracerouteRequest traceroute = 3;
+};
+
+message MgmtPlaneTestResult {
+  repeated DnsData dns = 1;
+  repeated PingData ping = 2;
+  repeated TracerouteData traceroute = 3;
+};
+
+message CableTestResult {
+  // test state string
+  string state = 1;
+  // differential pair name
+  string diff_pair = 2;
+  // fault distance in case of failure
+  float fault_distance_m = 3;
+};
+
+// Actual messages
+message StartCableTestRequest {
+  // used to get test result
+  string operation_id = 1;
+  // interface to start cable test
+  string interface = 2;
+};
+
+message StartCableTestResponse {
+  // used to get test result
+  string operation_id = 1;
+  // Status of the Start cable test request
+  TestStatus status = 2;
+};
+
+message GetCableTestResultRequest {
+  // used to get test result
+  string operation_id = 1;
+  string interface = 2;
+};
+
+message GetCableTestResultResponse {
+  // used to get test result
+  string operation_id = 1;
+  // Status of the get cable test result request
+  TestStatus status = 2;
+  // per pair result
+  repeated CableTestResult per_pair_result = 3;
+};
+
+//------------------------------------------------------------------------------------------------------------
+//                               Spectrum Scan Messages
+//------------------------------------------------------------------------------------------------------------
+
+message StartScanRequestParams {
+  // if not present, all supported frequencies will be scanned
+  repeated uint32 frequency_khz_list = 1;
+
+  enum ScanMode {
+    SCAN_MODE_INVALID = 0;
+    SCAN_MODE_ON_DEMAND = 1;
+    SCAN_MODE_BACKGROUND = 2;
+  };
+  optional ScanMode scan_mode = 2; // default: on-demand
+  optional uint32 dwell_time_s = 3;
+  // default: Dual OperatingMode: 2000 frames (i.e 10s) and Quad OperatingMode: 15s
+
+  enum CarrIdx {
+    CARR_INVALID = 0;
+    CARR_CARRIER_0 = 1;
+    CARR_CARRIER_1 = 2;
+    CARR_CARRIER_2 = 3;
+    CARR_CARRIER_3 = 4;
+    ALL_CARRIER = 5;
+  };
+  optional CarrIdx carrier_idx = 4; // used only when scan_mode is BACKGROUND
+
+  // granularity is always at 10MHz
+}
+
+message StartSpectrumScanRequest {
+  string operation_id = 1; // matched only if non-empty
+  // start scan params
+  StartScanRequestParams params = 2;
+}
+
+message StartSpectrumScanResponse {
+  /** if scan is stopped, new scan will be started. Returns STATUS_OK
+   * if op_id empty and scan running, status will be IN_PROGRESS
+   * if op_id non-empty and scan running with same op_id, status will be IN_PROGRESS
+   * if op_id non-empty and scan running with diff op_id, status will be INVALID_INPUT_PARAMS
+   */
+  string operation_id = 1;
+  // status of start scan operation
+  TestStatus status = 2;
+  // timestamp when scan was started
+  google.protobuf.Timestamp start_scan_ts = 3;
+}
+
+message StopSpectrumScanRequest {
+  // operation id to stop the scan
+  string operation_id = 1;
+}
+
+message StopSpectrumScanResponse {
+  /** if empty, stops ongoing scan (STATUS_OK). If no scan running, returns ALREADY_STOPPED
+   * If non-empty and matches start scan op id, returns STATUS_OK
+   * If non-empty and doesn't match start scan op id, returns INVALID_INPUT_PARAMS
+   */
+  string operation_id = 1;
+  // status of stop scan operation
+  TestStatus status = 2;
+  // timestamp when scan was stopped
+  google.protobuf.Timestamp stop_scan_ts = 3;
+}
+
+message GetSpectrumScanResultRequest {
+  // operation id to get result the scan
+  string operation_id = 1;
+}
+
+message SpectrumScanResult {
+  // total number of frequencies to be scanned
+  uint32 total_frequencies_to_scan = 1;
+  // number of frequencies for which scan is done
+  uint32 frequencies_scanned = 2;
+  // timestamp when scan was started
+  google.protobuf.Timestamp start_scan_ts = 3;
+  /** timestamp when scan was stopped
+   * If scan is in progress, stop_scan_ts should be empty
+   */
+  google.protobuf.Timestamp stop_scan_ts = 4;
+}
+
+message GetSpectrumScanResultResponse {
+  /** if empty, returns scan result in both cases (scan running/stopped).
+    Some frequencies might have old scan data:
+      - if scan is in progress, Or,
+      - if scan was not run for some of the frequencies
+   * If non-empty, scan in progress and matches start scan op id, returns IN_PROGRESS
+   * If non-empty, scan in progress and doesn't matches start scan op id, returns INVALID_INPUT
+   * If non-empty and no scan running, returns STATUS_OK
+   */
+  string operation_id = 1;
+  // status of get result scan operation
+  TestStatus status = 2;
+  // result of running/stopped scan
+  SpectrumScanResult result = 3;
+}
+
+//------------------------------------------------------------------------------------------------------------
+//                               Network Entry History
+//------------------------------------------------------------------------------------------------------------
+
+message NetworkEntryHistoryRequest {
+  string operation_id = 1;
+  bool clear_history = 2;
+  uint64 events_since_ts = 3; // event history since this time. Send all events if 0
+};
+
+message NetworkEntryEvent {
+  uint64 time_ms = 1;
+  string last_state_reached = 2;
+  string event = 3;
+  string log_msg = 4;
+  map<string, string> message_elements = 5; // To be inserted in the format string at the placeholders $0 $1
+}
+
+message NetworkEntryEventHistory { repeated NetworkEntryEvent events = 1; }
+
+message NetworkEntryHistoryResponse {
+  string operation_id = 1;
+  // use next two to adjust time of all events
+  uint64 current_wall_clock_ts = 2;   // current wall-clock time
+  uint64 current_steady_clock_ts = 3; // current steady-clock time
+  NetworkEntryEventHistory history = 4;
+};
+//------------------------------------------------------------------------------------------------------------
